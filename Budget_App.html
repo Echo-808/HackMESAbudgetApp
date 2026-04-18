@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Budget</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="status-bar"><span id="clock">9:41</span><span>●●●</span></div>
+  <div class="header">
+    <div class="header-left"><h1>My Budget</h1><p id="month-label"></p></div>
+    <button class="save-month-btn" onclick="confirmSaveMonth()">Save Month</button>
+  </div>
+  <div class="balance-card">
+    <div class="balance-label">Remaining balance</div>
+    <div class="balance-amount" id="remaining">$0.00</div>
+    <div class="balance-row">
+      <div class="balance-mini"><div class="balance-mini-label"><span class="dot dot-green"></span>Income</div><div class="balance-mini-val" id="total-income">$0.00</div></div>
+      <div class="balance-mini"><div class="balance-mini-label"><span class="dot dot-red"></span>Expenses</div><div class="balance-mini-val" id="total-expenses">$0.00</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('overview')">Overview</button>
+      <button class="tab" onclick="switchTab('income')">Income</button>
+      <button class="tab" onclick="switchTab('expenses')">Expenses</button>
+      <button class="tab" onclick="switchTab('recreation')">Recreation</button>
+      <button class="tab" onclick="switchTab('savings')">Goals</button>
+      <button class="tab" onclick="switchTab('history')">History</button>
+    </div>
+
+    <!-- OVERVIEW (pie chart) -->
+    <div class="panel active" id="panel-overview">
+      <div class="chart-wrap">
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="setChartMode('spending')">Spending</button>
+          <button class="chart-tab" onclick="setChartMode('income')">Income</button>
+          <button class="chart-tab" onclick="setChartMode('all')">All</button>
+        </div>
+        <div id="chart-content">
+          <div class="chart-canvas-wrap">
+            <canvas class="pie" id="main-pie" width="130" height="130"></canvas>
+            <div class="chart-legend" id="main-legend"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><span class="section-title">This month at a glance</span></div>
+        <div id="overview-stats"></div>
+      </div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="panel" id="panel-income">
+      <div class="section">
+        <div class="section-header"><span class="section-title">Income sources</span><span class="section-total" id="income-total-label">$0.00 / month</span></div>
+        <div class="add-row">
+          <input type="text" id="income-name" placeholder="Source (e.g. Salary)" />
+          <input type="number" id="income-amt" placeholder="$" class="amt" min="0" />
+          <button class="add-btn" onclick="addItem('income')">+</button>
+        </div>
+        <div id="income-list"></div>
+        <div class="empty-state" id="income-empty">No income added yet</div>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div class="panel" id="panel-expenses">
+      <div class="section">
+        <div class="section-header"><span class="section-title">Monthly expenses</span><span class="section-total" id="expense-total-label">$0.00 / month</span></div>
+        <div class="add-row">
+          <input type="text" id="expense-name" placeholder="Expense (e.g. Rent)" />
+          <input type="number" id="expense-amt" placeholder="$" class="amt" min="0" />
+          <button class="add-btn" onclick="addItem('expense')">+</button>
+        </div>
+        <div id="expense-list"></div>
+        <div class="empty-state" id="expense-empty">No expenses added yet</div>
+      </div>
+    </div>
+
+    <!-- RECREATION -->
+    <div class="panel" id="panel-recreation">
+      <div class="section">
+        <div class="section-header"><span class="section-title">Recreational spending</span><span class="section-total" id="rec-total-label">$0.00 / month</span></div>
+        <div class="add-row">
+          <input type="text" id="rec-name" placeholder="Activity (e.g. Gym)" />
+          <input type="number" id="rec-amt" placeholder="$" class="amt" min="0" />
+          <button class="add-btn" onclick="addRec()">+</button>
+        </div>
+        <p class="hint">Activities over $200/mo are tagged "pricey" and auto-suggest a savings goal.</p>
+        <div id="rec-list"></div>
+        <div class="empty-state" id="rec-empty">No recreational expenses yet</div>
+      </div>
+    </div>
+
+    <!-- SAVINGS GOALS -->
+    <div class="panel" id="panel-savings">
+      <div class="section">
+        <div class="section-header"><span class="section-title">Savings goals</span><span class="section-total" id="savings-total-label">0 active</span></div>
+        <div id="savings-list"></div>
+        <div class="empty-state" id="savings-empty">No goals yet — add expensive activities or create one below</div>
+        <button class="toggle-goal-btn" onclick="toggleAddGoal()">+ Add goal manually</button>
+        <div id="add-goal-form" style="display:none; margin-top:8px;">
+          <div class="add-savings-form">
+            <div class="form-row">
+              <div><div class="form-label">Goal name</div><input class="form-input" id="goal-name" placeholder="e.g. Ski trip" /></div>
+              <div><div class="form-label">Target ($)</div><input class="form-input" type="number" id="goal-target" placeholder="1000" min="0" /></div>
+            </div>
+            <div class="form-row">
+              <div><div class="form-label">Saved so far ($)</div><input class="form-input" type="number" id="goal-saved-in" placeholder="0" min="0" /></div>
+              <div><div class="form-label">Monthly save ($)</div><input class="form-input" type="number" id="goal-monthly" placeholder="100" min="0" /></div>
+            </div>
+            <button class="form-submit" onclick="addGoal()">Create goal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel" id="panel-history">
+      <div class="section">
+        <div class="section-header"><span class="section-title">Monthly history</span><span class="section-total" id="history-count-label">0 months</span></div>
+        <div id="history-list"></div>
+        <div class="empty-state" id="history-empty">No months saved yet — tap "Save Month" to snapshot your current budget</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="save-overlay">
+  <div class="dialog">
+    <h3>Save this month?</h3>
+    <p id="dialog-desc">This will save a snapshot of your current budget.</p>
+    <div class="dialog-btns">
+      <button class="dialog-btn cancel" onclick="closeDialog()">Cancel</button>
+      <button class="dialog-btn primary" onclick="saveMonth()">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="script.js" defer></script>
+</body>
+</html>
